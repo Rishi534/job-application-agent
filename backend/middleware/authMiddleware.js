@@ -1,5 +1,6 @@
 
 const jwt = require("jsonwebtoken");
+const mongoose = require("mongoose");
 
 function verifyUserToken(req, res, next) {
   const authorizationHeader = req.headers.authorization;
@@ -15,17 +16,26 @@ function verifyUserToken(req, res, next) {
   try {
     const decodedToken = jwt.verify(
       loginToken,
-      process.env.JWT_SECRET
+      process.env.JWT_SECRET,
+      { algorithms: ["HS256"] }
     );
+
+    if (!mongoose.isValidObjectId(decodedToken.userId)) {
+      return res.status(401).json({
+        message: "Invalid user ID"
+      });
+    }
 
     req.user = {
       userId: decodedToken.userId
     };
 
     next();
-  } catch (tokenError) {
+  } catch (error) {
     return res.status(401).json({
-      message: "Invalid or expired token"
+      message: error.name === "TokenExpiredError"
+        ? "Session expired. Please login again"
+        : "Invalid authentication token"
     });
   }
 }

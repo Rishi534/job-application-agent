@@ -42,7 +42,8 @@ const jobApplicationSchema = new mongoose.Schema(
 
     jobUrl: {
       type: String,
-      default: ""
+      default: "",
+      trim: true
     },
 
     notes: {
@@ -56,6 +57,17 @@ const jobApplicationSchema = new mongoose.Schema(
     }
   },
   { timestamps: true }
+);
+
+// Prevent duplicate job applications for the same user
+jobApplicationSchema.index(
+  { userId: 1, jobUrl: 1 },
+  {
+    unique: true,
+    partialFilterExpression: {
+      jobUrl: { $type: "string", $gt: "" }
+    }
+  }
 );
 
 module.exports = mongoose.model(
