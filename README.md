@@ -4,6 +4,8 @@ A full-stack MERN application that simplifies job searching, provides personaliz
 
 The application integrates real-world job listings with a rule-based matching algorithm to recommend relevant opportunities based on users' skills, preferred roles, and locations.
 
+ **Live Application:** [Job Application Agent](https://job-application-agent-khaki.vercel.app)
+
 ## Features
 
 - **User Authentication:** Registration and login using JWT authentication and bcrypt password hashing.
