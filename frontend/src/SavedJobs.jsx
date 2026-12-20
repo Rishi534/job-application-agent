@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import { API_URL } from "./config";
 
 function SavedJobs() {
   const [savedJobs, setSavedJobs] = useState([]);
@@ -11,7 +12,7 @@ function SavedJobs() {
       const token = localStorage.getItem("token");
 
       const response = await fetch(
-        "http://localhost:5000/api/saved-jobs",
+        `${API_URL}/api/saved-jobs`,
         {
           headers: {
             Authorization: `Bearer ${token}`
@@ -44,7 +45,7 @@ function SavedJobs() {
       const token = localStorage.getItem("token");
 
       const response = await fetch(
-        `http://localhost:5000/api/saved-jobs/${id}`,
+        `${API_URL}/api/saved-jobs/${id}`,
         {
           method: "DELETE",
           headers: {

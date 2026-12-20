@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { API_URL } from "./config";
 
 function JobSearch() {
   const [jobs, setJobs] = useState([]);
@@ -29,10 +30,9 @@ function JobSearch() {
       if (locationQuery.trim()) params.append("location", locationQuery.trim());
 
       const queryString = params.toString();
-      const url = `http://localhost:5000/api/jobs${
-        queryString ? `?${queryString}` : ""
-      }`;
-
+      const url = `${API_URL}/api/jobs${
+      queryString ? `?${queryString}` : ""
+       }`;
       const res = await fetch(url, {
         headers: {
           Authorization: `Bearer ${token}`
@@ -77,7 +77,8 @@ function JobSearch() {
     setError("");
 
     try {
-      const response = await fetch("http://localhost:5000/api/saved-jobs", {
+      const response = await fetch(`${API_URL}/api/saved-jobs`
+      , {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -121,7 +122,7 @@ function JobSearch() {
     setError("");
 
     try {
-      const response = await fetch("http://localhost:5000/api/applications", {
+      const response = await fetch(`${API_URL}/api/applications`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -158,20 +159,31 @@ function JobSearch() {
       <h1>Find Jobs</h1>
 
       {/* Search & Location Filter Form */}
-      <form onSubmit={handleSearchSubmit} className="search-form">
+      <form
+        onSubmit={handleSearchSubmit}
+        className="flex flex-col md:flex-row gap-4 bg-white p-4 rounded-lg shadow-sm mb-6"
+      >
         <input
           type="text"
           placeholder="Role or skill (e.g. React, Node, Java)"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
+          className="flex-1 min-w-0 border border-gray-300 rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500"
         />
+
         <input
           type="text"
           placeholder="Location (e.g. India, Worldwide, USA)"
           value={location}
           onChange={(e) => setLocation(e.target.value)}
+          className="flex-1 min-w-0 border border-gray-300 rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500"
         />
-        <button type="submit" disabled={loading}>
+
+        <button
+          type="submit"
+          disabled={loading}
+          className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-medium disabled:opacity-50"
+        >
           {loading ? "Searching..." : "Search"}
         </button>
       </form>

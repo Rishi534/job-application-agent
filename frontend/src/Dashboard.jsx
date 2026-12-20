@@ -1,5 +1,6 @@
+
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { API_URL } from "./config";
 
 function Dashboard() {
   const [applications, setApplications] = useState([]);
@@ -20,10 +21,9 @@ function Dashboard() {
         const headers = {
           Authorization: `Bearer ${token}`
         };
-
         const [appsResponse, savedResponse] = await Promise.all([
-          fetch("http://localhost:5000/api/applications", { headers }),
-          fetch("http://localhost:5000/api/saved-jobs", { headers })
+        fetch(`${API_URL}/api/applications`, { headers }),
+        fetch(`${API_URL}/api/saved-jobs`, { headers })
         ]);
 
         const appsData = await appsResponse.json();
@@ -38,11 +38,13 @@ function Dashboard() {
         }
 
         setApplications(appsData.applications || []);
+
         setSavedJobsCount(
           typeof savedData.count === "number"
             ? savedData.count
             : (savedData.savedJobs || []).length
         );
+
       } catch (err) {
         setError(err.message || "Unable to connect to the server.");
       } finally {
@@ -60,60 +62,81 @@ function Dashboard() {
   const recentApplications = applications.slice(0, 3);
 
   return (
-    <div className="dashboard">
-      <aside>
-        <h2>Job Agent</h2>
+    <div className="w-full">
 
-        <nav>
-          <Link to="/dashboard">▣ Dashboard</Link>
-          <Link to="/applications">▤ My Applications</Link>
-          <Link to="/jobs">⌕ Job Search</Link>
-          <Link to="/saved-jobs">♡ Saved Jobs</Link>
-          <Link to="/settings">⚙ Settings</Link>
-        </nav>
-      </aside>
+      <h1 className="text-3xl font-bold mb-2">
+        Dashboard
+      </h1>
 
-      <main>
-        <h1>Dashboard</h1>
-        <p>Track your job applications in one place.</p>
+      <p className="text-gray-600 mb-6">
+        Track your job applications in one place.
+      </p>
 
-        <div className="cards">
-          <div>
-            <h3>Jobs Applied</h3>
-            <strong>{loading ? "..." : applications.length}</strong>
-          </div>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8">
 
-          <div>
-            <h3>Interviews</h3>
-            <strong>{loading ? "..." : interviewCount}</strong>
-          </div>
-
-          <div>
-            <h3>Saved Jobs</h3>
-            <strong>{loading ? "..." : savedJobsCount}</strong>
-          </div>
+        <div className="bg-white p-6 rounded-xl shadow-sm">
+          <h3 className="text-gray-600 mb-2">Jobs Applied</h3>
+          <strong className="text-3xl">
+            {loading ? "..." : error ? "—" : applications.length}
+          </strong>
         </div>
 
-        <section>
-          <h2>Recent Applications</h2>
+        <div className="bg-white p-6 rounded-xl shadow-sm">
+          <h3 className="text-gray-600 mb-2">Interviews</h3>
+          <strong className="text-3xl">
+            {loading ? "..." : error ? "—" : interviewCount}
+          </strong>
+        </div>
 
-          {loading && <p>Loading applications...</p>}
+        <div className="bg-white p-6 rounded-xl shadow-sm">
+          <h3 className="text-gray-600 mb-2">Saved Jobs</h3>
+          <strong className="text-3xl">
+            {loading ? "..." : error ? "—" : savedJobsCount}
+          </strong>
+        </div>
 
-          {!loading && error && <p>{error}</p>}
+      </div>
 
-          {!loading && !error && applications.length === 0 && (
-            <p>No applications yet. Add your first job application!</p>
-          )}
+      <section className="bg-white p-6 rounded-xl shadow-sm">
 
-          {!loading &&
-            !error &&
-            recentApplications.map((app) => (
-              <p key={app._id}>
-                {app.company} — {app.role} — {app.status}
-              </p>
-            ))}
-        </section>
-      </main>
+        <h2 className="text-xl font-semibold mb-4">
+          Recent Applications
+        </h2>
+
+        {loading && <p>Loading applications...</p>}
+
+        {!loading && error && (
+          <p className="text-red-600">{error}</p>
+        )}
+
+        {!loading && !error && applications.length === 0 && (
+          <p className="text-gray-500">
+            No applications yet. Add your first job application!
+          </p>
+        )}
+
+        {!loading &&
+          !error &&
+          recentApplications.map((app) => (
+            <div
+              key={app._id}
+              className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 py-4 last:border-b-0"
+            >
+              <div>
+                <h3 className="font-semibold">{app.role}</h3>
+                <p className="text-gray-500 text-sm">
+                  {app.company}
+                </p>
+              </div>
+
+              <span className="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm">
+                {app.status}
+              </span>
+            </div>
+          ))}
+
+      </section>
+
     </div>
   );
 }

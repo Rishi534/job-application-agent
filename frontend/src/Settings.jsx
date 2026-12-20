@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { API_URL } from "./config";
+
 
 function Settings() {
   const [form, setForm] = useState({ name: "", email: "", skills: "", preferredRole: "", preferredLocation: "" });
@@ -10,7 +12,7 @@ function Settings() {
     const token = localStorage.getItem("token");
     if (!token) return navigate("/login");
 
-    const res = await fetch("http://localhost:5000/api/users/profile", {
+    const res = await fetch(`${API_URL}/api/users/profile`, {
       method,
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
       ...(body && { body: JSON.stringify(body) })
